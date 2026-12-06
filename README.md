@@ -38,7 +38,7 @@ Sometimes you need a credential on a computer where you cannot or do not want to
 
 ## Try the proof of concept
 
-Run `python3 tests/e2e/run.py` from the repository root with Python 3 and Docker Compose v2. See the [Magic Wormhole PoC guide](docs/wormhole-poc.md) for the manual demo, test extensions, and Android cross-build.
+Follow the [local walkthrough](docs/wormhole-poc.md#run-the-poc-interactively) to start the mailbox and pair two browser tabs or a browser and the native harness. For the [automated E2E suite](docs/wormhole-poc.md#run-the-complete-e2e-suite), run `python3 tests/e2e/run.py` from the repository root with Python 3 and Docker Compose v2.
 
 ## Documentation
 

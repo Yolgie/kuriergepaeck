@@ -80,41 +80,96 @@ The reference server defaults to a file-backed channel database. The PoC configu
 
 ## Run the complete E2E suite
 
-From the repository root, with Python 3 and Docker Compose v2 available, run the following on Linux or on Windows with Docker Desktop in Linux container mode.
+Start Docker and check that `docker info` and `docker compose version` succeed. With Python 3 and Docker Compose v2 available, run this from the repository root. On Windows, use Docker Desktop in Linux container mode and substitute `py -3` for `python3` if needed.
 
 ```sh
 python3 tests/e2e/run.py
 ```
 
-On Windows use `py -3` if that is how Python 3 is installed. The wrapper builds pinned images and downloads locked dependencies. At runtime the suite uses an internal Docker network, a real headless Chromium and automatic loopback ports for the browser assets and WebSocket proxy. Public Magic Wormhole services are absent. When a scenario fails, the wrapper retrieves the sanitized report under `test-results/wormhole/` before resource cleanup. The GitHub Actions job uploads these reports on failure and keeps the existing repository/documentation checks.
+A successful run exits with status 0 and prints 17 `PASS` lines. The first run downloads pinned images and locked dependencies during the build. The suite supplies its own mailbox, headless Chromium and native harness on an internal Docker network. It allocates its own ports and cleans up the containers, network and volumes. If a scenario fails, look under `test-results/wormhole/` for the sanitized report. If the run stops during a build or before a scenario starts, check the Docker error in the terminal.
 
 The Node scenarios use Playwright for real browser actions, distinct browser/native adapters and synthetic data modules. The proxy collects frames in memory, forwards to the upstream mailbox, and performs single, targeted test faults. Extend `tests/e2e/compose.yaml` for alternative servers or Android runners. Add adapters in `clients.mjs`, fixture values in `data.mjs`, cases in `scenarios.mjs`, and reusable transport fixtures in `fixtures.mjs`. The app protocol can be exercised independently with `cargo test --locked -p kuriergepaeck-poc`.
 
 ## Run the PoC interactively
 
-Build and run the pinned upstream mailbox on Docker, then compile the browser assets with Rust and wasm-bindgen CLI 0.2.114.
+Use synthetic data and keep the mailbox and browser on the same machine. For this walkthrough, install Docker, Python 3, Rust via rustup with a working native linker, and a browser. Chromium is the browser exercised by the automated suite. Run the commands from the repository root in each terminal.
+
+### 1. Start the mailbox
+
+In terminal 1, build the image and leave the container running in the foreground.
 
 ```sh
 docker build -f relay/Dockerfile -t kuriergepaeck-mailbox .
 docker run --rm -p 127.0.0.1:4000:4000 kuriergepaeck-mailbox
 ```
 
+Wait for `Wormhole relay server running`. The clients use `ws://127.0.0.1:4000/v1`. If port 4000 is busy, choose another host port, for example `-p 127.0.0.1:4400:4000`, and use the new port in both clients.
+
+### 2. Serve the browser app
+
+In terminal 2, install the matching WASM toolchain and CLI, then build and serve the frontend. The initial Rust build and CLI installation may take a few minutes.
+
 ```sh
 rustup target add wasm32-unknown-unknown
+cargo install --locked wasm-bindgen-cli --version 0.2.114
 cargo build --locked --release -p kuriergepaeck-web --target wasm32-unknown-unknown
 wasm-bindgen --target web --out-dir web/pkg target/wasm32-unknown-unknown/release/kuriergepaeck_web.wasm
 python3 -m http.server 3000 --bind 127.0.0.1 --directory web
 ```
 
-Open `http://127.0.0.1:3000/`. Enter `ws://127.0.0.1:4000/v1` for the local mailbox. Either open a second browser tab or run the native harness with `cargo run --locked -q -p kuriergepaeck-native`. Each harness session begins with one JSON line. Choose `manual`, `high_entropy`, or `join` with a `code` string inside `pairing`. Once authenticated, send lines such as these into the harness as appropriate.
+Open `http://127.0.0.1:3000/` and check **Mailbox URL**. If port 3000 is busy, change the HTTP server port and open the matching URL. Leave terminal 2 running.
+
+### 3. Pair and exchange messages
+
+Join within the 60-second pairing window. An authenticated session closes after 15 idle seconds or 120 seconds total. Create a fresh code if it expires mid-test.
+
+1. Open a second tab at the same URL. Set the same **Mailbox URL** in both tabs.
+2. In the first tab, select **Create manual code**. Copy the full code, including its initial number, to **Pairing code or QR payload** in the second tab and select **Join**. Both tabs should show **Authenticated**.
+3. In either tab, select an operation, paste the matching JSON into **JSON payload**, and select **Send**. Wait for the response in **Latest message** before sending the next request.
+
+    | Operation | JSON payload | Expected response |
+    | --- | --- | --- |
+    | Ping | `{"label":"Zürich 🔐","items":[1,true]}` | `pong` with the same payload |
+    | Search | `{"query":"Zürich"}` | `search_response` containing the synthetic entry `demo` |
+    | Credential | `{"entry_id":"demo"}` | `credential_response` containing the synthetic username and password |
+
+4. Select **End session**. Both tabs should show **Closed (terminated)**.
+5. For a wrong-code check, create a fresh **high-entropy code**. Change only the last hex digit of the full code to a different digit and use that to join from the second tab. Both tabs should show **Closed (authentication_failed)**. Create a fresh code for the next attempt.
+
+### 4. Repeat with the native harness
+
+In terminal 3, run the native harness on the same computer. Wait for compilation to finish before starting a pairing attempt.
+
+```sh
+cargo run --locked -q -p kuriergepaeck-native
+```
+
+The harness waits for a JSON line on stdin. Paste this line and press Enter to create a high-entropy code. Adjust the mailbox port if you changed it.
 
 ```json
 {"mailbox":"ws://127.0.0.1:4000/v1","pairing":{"mode":"high_entropy"}}
+```
+
+Copy the value of `qr` from the harness's `code` event into the browser's **Pairing code or QR payload** field and select **Join**. Wait for `{"event":"authenticated"}` in the terminal and **Authenticated** in the browser. Type the following lines one at a time, waiting for the `received` event before sending the next request.
+
+```json
 {"command":"request","kind":"ping","payload":{"label":"Zürich 🔐"}}
 {"command":"request","kind":"search_request","payload":{"query":"Zürich"}}
 {"command":"request","kind":"credential_request","payload":{"entry_id":"demo"}}
 {"command":"end"}
 ```
+
+The terminal should finish with `{"event":"closed","reason":"terminated"}`, and the browser should show **Closed (terminated)**.
+
+To test the other direction, start a new harness process, create a manual code in the browser, and send the following first line with `PASTE-CODE` replaced by the full code.
+
+```json
+{"mailbox":"ws://127.0.0.1:4000/v1","pairing":{"mode":"join","code":"PASTE-CODE"}}
+```
+
+Keep the harness output in the interactive terminal because it contains pairing codes and decoded demo messages. When finished, close the tabs and press Ctrl+C in the HTTP server and mailbox terminals. The mailbox container is removed by `--rm`.
+
+## Cross-build for Android
 
 Mailbox URL validation allows `ws:` on loopback and `wss:` on other hosts. For ARM64 Android, install NDK r28c, then run the following on x86-64 Linux. The linker command selects API 26. Use the matching NDK host directory on another build host.
 
