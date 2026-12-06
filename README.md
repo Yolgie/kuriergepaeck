@@ -4,7 +4,7 @@
 
 Kuriergepäck is a proposed open-source, self-hosted credential handoff system. A trusted source device (initially Android with KeePass2Android) will select and explicitly approve **one** credential, send it end-to-end encrypted through a minimal relay, and make it available briefly in a browser.
 
-> **Early design only — NOT safe or ready for real passwords.** There is no working app, relay or security audit yet.
+> **Use synthetic data only.** An experimental Magic Wormhole client pair is available. The production credential handoff and independent security audit remain future work.
 
 ## The diplomatic pouch
 
@@ -27,14 +27,18 @@ Sometimes you need a credential on a computer where you cannot or do not want to
 - Source-neutral protocol: future adapters for other managers, smartwatches, Raspberry Pi touchscreens and more.
 - Security claims must be backed by a threat model, tests, verifiable artifacts and review.
 
-## Components (not implemented yet)
+## Components
 
-- `android/`: KeePass2Android source adapter
-- `web/`: static browser receiver
-- `relay/`: minimal self-hosted service
-- `protocol/`: vendor-neutral wire specification and test vectors
+- `android/`: native PoC harness and future KeePass2Android source adapter
+- `web/`: static browser PoC and future receiver
+- `relay/`: container packaging for the upstream Magic Wormhole mailbox
+- `protocol/`: shared PoC session driver and application protocol
 - `docs/`: design, security and deployment documentation
-- `tests/`: test plan and future conformance/integration tests
+- `tests/`: container-based browser-to-native E2E suite
+
+## Try the proof of concept
+
+Run `python3 tests/e2e/run.py` from the repository root with Python 3 and Docker Compose v2. See the [Magic Wormhole PoC guide](docs/wormhole-poc.md) for the manual demo, test extensions, and Android cross-build.
 
 ## Documentation
 

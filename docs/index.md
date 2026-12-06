@@ -22,6 +22,8 @@ This promise depends on authenticating the receiving browser and trusting its ap
 
 ## Documentation
 
+Try the [Magic Wormhole proof of concept](wormhole-poc.md) with synthetic data.
+
 Start with [Architecture](architecture.md), [Security](security.md), [Deployment](deployment.md), and [Verify releases](verify.md).
 
 ## Participate

@@ -1,0 +1,45 @@
+services:
+  mailbox:
+    build:
+      context: ../..
+      dockerfile: relay/Dockerfile
+    command:
+      - --logfile=/diagnostics/mailbox.log
+      - wormhole-mailbox
+      - --port=tcp:4000:interface=0.0.0.0
+      - "--channel-db=:memory:"
+      - --blur-usage=60
+      - --websocket-protocol-option=maxMessagePayloadSize=16384
+      - --websocket-protocol-option=maxFramePayloadSize=16384
+    read_only: true
+    volumes:
+      - diagnostics:/diagnostics
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 4000), 1).close()"]
+      interval: 1s
+      timeout: 2s
+      retries: 20
+    networks: [local]
+  e2e:
+    build:
+      context: ../..
+      target: e2e
+    init: true
+    environment:
+      REPORT_PATH: /opt/report/wormhole-report.json
+    tmpfs:
+      - /tmp:mode=1777,size=256m
+    volumes:
+      - diagnostics:/diagnostics:ro
+    networks: [local]
+
+networks:
+  local:
+    internal: true
+
+volumes:
+  diagnostics:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "size=2m,mode=1777"

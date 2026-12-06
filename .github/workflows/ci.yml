@@ -25,3 +25,17 @@ jobs:
           if git ls-files | grep -Ei '(\.kdbx$|\.keystore$|\.jks$|(^|/)\.env$)'; then
             echo 'Secret-like file committed'; exit 1
           fi
+
+  wormhole-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 tests/e2e/run.py
+      - if: failure()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: wormhole-e2e-diagnostics
+          path: test-results/wormhole/*.json
+          if-no-files-found: ignore
+          retention-days: 7

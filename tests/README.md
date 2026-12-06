@@ -1,13 +1,3 @@
-# Test strategy
+# Tests
 
-Planned layers:
-- Protocol vectors shared across browser and Android.
-- Unit/property tests for session TTL, one-time use, routing and limits.
-- Browser interaction with Playwright and fake credentials.
-- Android JVM/emulator tests with a synthetic provider.
-- Full browser ↔ relay ↔ Android-adapter test using *dummy* credentials.
-- Abuse cases: replay, QR substitution, malformed frames, duplicate use, denial-of-service limits, secret-bearing logs.
-- Backward compatibility matrix for released client/relay versions.
-- Container startup and health-check smoke tests on published images.
-
-CI must not simulate real security coverage with placeholder green tests. Add gates as real code lands.
+Run `python3 tests/e2e/run.py` from the repository root with Docker Compose v2. The suite drives a real browser and the native harness through the upstream Magic Wormhole mailbox. See the [PoC guide](../docs/wormhole-poc.md#run-the-complete-e2e-suite) for diagnostics, runtime isolation, and extension points.

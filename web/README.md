@@ -1,7 +1,5 @@
-# Browser receiver (planned)
+# Browser proof of concept
 
-Static frontend: generate ephemeral session key, QR pairing, receive/decrypt one credential, reveal/copy controls, and explicit session expiry.
+The static browser page configures a mailbox, creates or joins a code, and exchanges synthetic JSON after authentication. Each session runs the shared Rust driver in a dedicated WebAssembly worker.
 
-No third-party scripts, telemetry, persistent private keys or credential-bearing logs. HTML/CSP trust and origin security are part of the threat model.
-
-No implementation exists yet.
+See the [PoC guide](../docs/wormhole-poc.md#run-the-poc-interactively) for the local mailbox and WebAssembly build. Use synthetic data only.

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' ws: wss:; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Kuriergepäck pairing PoC</title>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <h1>Kuriergepäck pairing PoC</h1>
+  <p>Use synthetic data only.</p>
+  <p><label>Mailbox URL <input id="mailbox" type="url" size="38" value="ws://127.0.0.1:4000/v1" autocomplete="off"></label></p>
+  <p><button id="manual">Create manual code</button> <button id="high">Create high-entropy code</button></p>
+  <p><label>Pairing code or QR payload <input id="join-code" size="54" autocomplete="off" spellcheck="false"></label> <button id="join">Join</button></p>
+  <p>Pairing code <output id="code"></output></p>
+  <p>QR payload <output id="qr"></output></p>
+  <p>Status <output id="status" role="status">Idle</output></p>
+  <label>Operation
+    <select id="operation" disabled>
+      <option value="ping">Ping</option>
+      <option value="search_request">Search</option>
+      <option value="credential_request">Credential</option>
+    </select>
+  </label>
+  <p><label>JSON payload<br><textarea id="payload" rows="4" cols="54" disabled>null</textarea></label></p>
+  <p><button id="send" disabled>Send</button> <button id="end" disabled>End session</button></p>
+  <p>Latest message</p>
+  <pre id="result" aria-live="polite"></pre>
+</body>
+</html>
