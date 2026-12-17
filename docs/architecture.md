@@ -1,5 +1,7 @@
 # Architecture (draft)
 
+The [Magic Wormhole PoC](wormhole-poc.md) evaluates standard PAKE pairing and a shared browser/native session driver with synthetic data. The [ADR](wormhole-adr.md) records the PoC choice. The production design below remains subject to review, including whether the intended QR trust boundary can use the high-entropy PAKE payload.
+
 ## Components
 - **Source adapter**: accesses an already-unlocked credential on a trusted device, never exports the full vault; initially KeePass2Android on Android.
 - **Source client**: scans pairing QR, displays receiver context, requests explicit approval, encrypts a single credential.

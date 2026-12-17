@@ -8,6 +8,8 @@ theme:
 nav:
   - Home: index.md
   - Architecture: architecture.md
+  - Magic Wormhole PoC: wormhole-poc.md
+  - Magic Wormhole ADR: wormhole-adr.md
   - Roadmap: roadmap.md
   - Security: security.md
   - Self-hosting: deployment.md

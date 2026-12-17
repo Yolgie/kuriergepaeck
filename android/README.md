@@ -1,7 +1,5 @@
-# Android source adapter (planned)
+# Native source harness
 
-Initial target: a KeePass2Android plugin action to select and approve one already-open credential, then scan browser QR pairing material. No copying between apps and no upload of a KDBX file.
+The Proof of Concept runs the shared Rust Magic Wormhole session driver with a private JSON-lines interface. Use synthetic data only. Standard output carries the pairing code and received messages for the calling interface. Keep it out of diagnostic logs.
 
-Future standalone reader and other password-manager adapters must implement the same provider-neutral protocol without special cases in the relay.
-
-No Android implementation exists yet.
+See the [PoC guide](../docs/wormhole-poc.md#run-the-poc-interactively) for commands, an ARM64 Android cross-build, and device validation still to do. KeePass integration remains a roadmap item.

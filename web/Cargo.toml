@@ -1,0 +1,17 @@
+[package]
+name = "kuriergepaeck-web"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+async-channel.workspace = true
+js-sys = "0.3.91"
+serde_json.workspace = true
+wasm-bindgen = "=0.2.114"
+wasm-bindgen-futures = "0.4.64"
+kuriergepaeck-poc = { path = "../protocol" }

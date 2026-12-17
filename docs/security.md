@@ -2,6 +2,8 @@
 
 **Unreviewed design. No security guarantees or releases yet.**
 
+The [Magic Wormhole PoC threat model](wormhole-poc.md#threat-model) covers its synthetic, short-lived sessions. The production requirements below still apply before any real credential handoff.
+
 ## Assets
 Full vault and vault key; a selected credential; browser ephemeral secret; session capability tokens; integrity of receiver JavaScript.
 

@@ -8,7 +8,7 @@
 
 The protocol and relay must not depend on KeePass, Android or a particular UI: new password managers, source devices and receivers should be able to join without replacing the core.
 
-**Status (November 2026):** repository and documentation scaffolding exist; no working transfer implementation or security audit exists. **Do not use with real credentials.**
+**Status (December 2026)** · The [Magic Wormhole PoC](wormhole-poc.md) uses synthetic data to evaluate browser-to-native pairing. Production handoff and independent security review are pending.
 
 ## How to read this roadmap
 
@@ -34,11 +34,14 @@ The protocol and relay must not depend on KeePass, Android or a particular UI: n
 
 ## Next — prototype with synthetic credentials only
 
-- [ ] Build a minimal relay with in-memory, bounded sessions; no credential database, account service or persistent payloads.
+- [x] Package the upstream Magic Wormhole mailbox with in-memory state for the PoC.
+- [x] Implement the synthetic browser and native harness, encrypted JSON exchanges, and a container test suite.
+- [ ] Review mailbox capacity, operational limits, and production session requirements.
 - [ ] Build a static browser receiver: ephemeral key, QR pairing, ciphertext reception, masked display, copy/reveal and expiry.
 - [ ] Create a source test adapter that sends **only dummy credentials**; keep it independent from KeePass.
 - [ ] Add integration tests spanning source → relay → receiver, including expiry, duplicate delivery and tampering.
-- [ ] Add browser interaction tests and CI for the new components.
+- [x] Integrate the synthetic PoC browser suite in GitHub Actions.
+- [ ] Exercise the client on an Android emulator or device and validate WSS with the intended deployment.
 - [ ] Provide a local development environment and a non-production Docker Compose example.
 
 **Exit gate:** a fully tested demo using synthetic credentials. **Not ready for actual passwords.**

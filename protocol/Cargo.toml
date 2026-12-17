@@ -1,0 +1,29 @@
+[package]
+name = "kuriergepaeck-poc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+e2e = []
+
+[dependencies]
+async-channel.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hex = "0.4.3"
+rand = "0.8.5"
+url = "2.5"
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+async-io = "2.6.0"
+magic-wormhole = { version = "=0.8.1", default-features = false }
+# Rusty Wormhole's legacy TLS feature does not configure its smol backend.
+async-tungstenite = { version = "=0.34.1", default-features = false, features = ["futures-rustls-webpki-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+gloo-timers = { version = "0.3.0", features = ["futures"] }
+magic-wormhole = { version = "=0.8.1", default-features = false }

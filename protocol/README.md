@@ -1,5 +1,7 @@
 # Credential handoff protocol — design placeholder
 
+The experimental v1 JSON protocol and shared session driver are implemented in `src/`. See the [PoC message and pairing flow](../docs/wormhole-poc.md#messages-and-lifecycle). The draft below describes the original production design.
+
 The protocol must be source-agnostic and receiver-agnostic. This directory will contain a normative wire format and machine-readable cross-platform test vectors.
 
 ## Draft state machine
